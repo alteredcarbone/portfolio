@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import emailjs from "@emailjs/browser";
+import { useState } from "react";
+import { sendContactMessage } from "../../api/portfolioApi.js";
 import "../../assets/Style/components/Contact/contact.scss";
 
 import github from "../../assets/Style/icon/github.png";
@@ -8,14 +8,22 @@ import twitter from "../../assets/Style/icon/twitter.png";
 import linkedin from "../../assets/Style/icon/linkedin.png";
 
 export default function Contact() {
-    const form = useRef(null);
     const [isSending, setIsSending] = useState(false);
     const [isSent, setIsSent] = useState(false);
     const [hasError, setHasError] = useState(false);
     const [status, setStatus] = useState("");
 
-    const sendEmail = async (e) => {
+    const sendMessage = async (e) => {
         e.preventDefault();
+        const currentForm = e.currentTarget;
+        const formData = new FormData(currentForm);
+        const payload = {
+            last_name: formData.get("last_name") || "",
+            first_name: formData.get("first_name") || "",
+            company: formData.get("company") || "",
+            user_email: formData.get("user_email") || "",
+            message: formData.get("message") || "",
+        };
 
         setIsSending(true);
         setIsSent(false);
@@ -23,17 +31,11 @@ export default function Contact() {
         setStatus("");
 
         try {
-            await emailjs.sendForm(
-                "service_hvxe3vc",
-                "template_4h1x7gf",
-                form.current,
-                {
-                    publicKey: "jMHIT9Er8m6F-Ggh4",
-                }
-            );
+            await sendContactMessage(payload);
 
             setIsSent(true);
-            form.current.reset();
+            setStatus("Message enregistre.");
+            currentForm.reset();
 
             setTimeout(() => {
                 setIsSent(false);
@@ -41,7 +43,7 @@ export default function Contact() {
             }, 3000);
         } catch (error) {
             setHasError(true);
-            setStatus("Une erreur est survenue pendant l'envoi.");
+            setStatus(error.message || "Une erreur est survenue pendant l'envoi.");
             console.error(error);
 
             setTimeout(() => {
@@ -59,7 +61,7 @@ export default function Contact() {
                     <h1>Contact</h1>
                     <p>Tu peux me laisser un message ici.</p>
 
-                    <form ref={form} onSubmit={sendEmail} className="contact_form">
+                    <form onSubmit={sendMessage} className="contact_form">
                         <div className="form_row">
                             <div className="form_group">
                                 <label htmlFor="last_name">Nom</label>

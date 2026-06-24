@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchProjects } from "../../api/portfolioApi.js";
 import "../../assets/Style/components/projects/projects.scss";
 
 import htmlLogo from "../../assets/Style/stack/html5.png";
@@ -49,16 +50,47 @@ Une évolution future est envisagée pour améliorer certaines fonctionnalités 
     }
 ];
 
-const filters = ["Tous", "HTML", "CSS", "Responsive", "React", "SCSS", "JavaScript"];
+const stackOrder = ["HTML", "CSS", "Responsive", "React", "SCSS", "JavaScript", "API"];
+
+function buildFilters(projects) {
+    const availableStacks = new Set(
+        projects.flatMap((project) => (Array.isArray(project.stacks) ? project.stacks : []))
+    );
+    const orderedStacks = stackOrder.filter((stack) => availableStacks.has(stack));
+    const extraStacks = [...availableStacks].filter((stack) => !stackOrder.includes(stack)).sort();
+
+    return ["Tous", ...orderedStacks, ...extraStacks];
+}
 
 export default function Projects() {
     const [activeFilter, setActiveFilter] = useState("Tous");
+    const [projects, setProjects] = useState(projectsData);
+
+    useEffect(() => {
+        let isMounted = true;
+
+        fetchProjects()
+            .then((apiProjects) => {
+                if (isMounted && apiProjects.length > 0) {
+                    setProjects(apiProjects);
+                }
+            })
+            .catch((error) => {
+                console.error("Impossible de charger les projets depuis l'API", error);
+            });
+
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
+    const filters = buildFilters(projects);
 
     const filteredProjects =
         activeFilter === "Tous"
-            ? projectsData
-            : projectsData.filter((project) =>
-                project.stacks.includes(activeFilter)
+            ? projects
+            : projects.filter((project) =>
+                Array.isArray(project.stacks) && project.stacks.includes(activeFilter)
             );
 
     return (
@@ -79,35 +111,41 @@ export default function Projects() {
                 </div>
 
                 <div className="projects_grid">
-                    {filteredProjects.map((project) => (
-                        <article className="project_card" key={project.id}>
-                            <h2>{project.title}</h2>
-                            <p>{project.description}</p>
+                    {filteredProjects.map((project) => {
+                        const stacks = Array.isArray(project.stacks) ? project.stacks : [];
 
-                            <div className="project_stacks">
-                                {project.stacks.map((stack) => (
-                                    <img
-                                        key={stack}
-                                        src={stackIcons[stack]}
-                                        alt={stack}
-                                        title={stack}
-                                        className="stack_icon"
-                                    />
-                                ))}
-                            </div>
+                        return (
+                            <article className="project_card" key={project.id}>
+                                <h2>{project.title}</h2>
+                                <p>{project.description}</p>
 
-                            <div className="project_links">
-                                {project.github && (
-                                    <a href={project.github} target="_blank" rel="noreferrer">
-                                        GitHub
-                                    </a>
-                                )}
-                                <a href={project.demo} target="_blank" rel="noreferrer">
-                                    Voir le projet
-                                </a>
-                            </div>
-                        </article>
-                    ))}
+                                <div className="project_stacks">
+                                    {stacks.map((stack) => (
+                                        <img
+                                            key={stack}
+                                            src={stackIcons[stack]}
+                                            alt={stack}
+                                            title={stack}
+                                            className="stack_icon"
+                                        />
+                                    ))}
+                                </div>
+
+                                <div className="project_links">
+                                    {project.github && (
+                                        <a href={project.github} target="_blank" rel="noreferrer">
+                                            GitHub
+                                        </a>
+                                    )}
+                                    {project.demo && (
+                                        <a href={project.demo} target="_blank" rel="noreferrer">
+                                            Voir le projet
+                                        </a>
+                                    )}
+                                </div>
+                            </article>
+                        );
+                    })}
                 </div>
             </div>
         </section>
