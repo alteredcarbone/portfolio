@@ -9,6 +9,9 @@ import reactLogo from "../../assets/Style/stack/react.png";
 import apiLogo from "../../assets/Style/stack/api.png";
 import dbLogo from "../../assets/Style/stack/database.png";
 import responsiveLogo from "../../assets/Style/stack/responsive.png";
+import botdiscord from "../../assets/Style/stack/botdiscord.png";
+import csharp from "../../assets/Style/stack/csharp.png";
+import typescript from "../../assets/Style/stack/typescript.svg";
 
 
 export default function About() {
@@ -21,6 +24,8 @@ export default function About() {
                 { name: "SCSS", logo: scssLogo },
                 { name: "JavaScript", logo: jsLogo },
                 { name: "React", logo: reactLogo },
+                { name: "C#", logo: csharp },
+                { name: "Typescript", logo: typescript}
             ],
         },
         {
@@ -29,6 +34,7 @@ export default function About() {
                 { name: "Responsive Design", logo: responsiveLogo },
                 { name: "API", logo: apiLogo },
                 { name: "Bases de données", logo: dbLogo },
+                { name: "BOT Discord", logo: botdiscord}
 
             ],
         },
