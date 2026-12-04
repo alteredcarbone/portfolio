@@ -11,7 +11,7 @@ export default function Header() {
                     `header_lin ${isActive ? "is-active" : ""}`
                 }
             >
-                <img src={logo} alt="Maxime Dupont" className="header_logo" />
+                <img src={logo} alt="Maxime Dupont – Accueil" className="header_logo" width="100" height="100" />
             </NavLink>
 
             <nav className="header_nav" aria-label="Navigation principale">
@@ -30,7 +30,7 @@ export default function Header() {
                         `header_link ${isActive ? "is-active" : ""}`
                     }
                 >
-                    A propos
+                    À propos
                 </NavLink>
 
                 <NavLink
@@ -48,7 +48,7 @@ export default function Header() {
                         `header_link ${isActive ? "is-active" : ""}`
                     }
                 >
-                    Mes Projets
+                    Mes projets
                 </NavLink>
 
                 <a

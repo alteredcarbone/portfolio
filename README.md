@@ -1,16 +1,19 @@
-# React + Vite
+# Portfolio de Maxime Dupont
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface React et Vite. Le Worker Cloudflare du dossier `Backend` fournit le catalogue, le formulaire de contact et l’administration.
 
-Currently, two official plugins are available:
+## Développement
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```sh
+npm install
+npm run dev
+```
 
-## React Compiler
+Démarrer aussi le Worker local en suivant les instructions de `Backend/README.md`. Par défaut, le frontend utilise `http://localhost:8787` en développement. `VITE_API_URL` permet d’indiquer une autre adresse dans un fichier `.env.local`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Build de production
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- Définir `VITE_API_URL` à l’adresse HTTPS du Worker si celui-ci est hébergé sur un domaine distinct. Si la variable est vide, le frontend appelle `/api` sur son propre domaine.
+- L’origine du frontend doit figurer dans `CORS_ORIGIN` dans le cas de deux domaines. Le Worker autorise `https://m-dupont.com` dans sa configuration versionnée.
+- `VITE_CONTACT_EMAIL` permet de personnaliser l’adresse affichée sur la page Contact. Par défaut, elle reprend celle du CV public.
+- `npm run build` génère le site dans `dist`.

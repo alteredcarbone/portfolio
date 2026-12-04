@@ -7,14 +7,17 @@ import instagram from "../../assets/Style/icon/instagram.png";
 import twitter from "../../assets/Style/icon/twitter.png";
 import linkedin from "../../assets/Style/icon/linkedin.png";
 
+const contactEmail = import.meta.env.VITE_CONTACT_EMAIL?.trim() || "maximedupont464646@gmail.com";
+const linkedInUrl = "https://www.linkedin.com/in/maxime-dupont-402ab1242/";
+
 export default function Contact() {
     const [isSending, setIsSending] = useState(false);
-    const [isSent, setIsSent] = useState(false);
-    const [hasError, setHasError] = useState(false);
-    const [status, setStatus] = useState("");
+    const [feedback, setFeedback] = useState(null);
 
     const sendMessage = async (e) => {
         e.preventDefault();
+        if (isSending) return;
+
         const currentForm = e.currentTarget;
         const formData = new FormData(currentForm);
         const payload = {
@@ -23,32 +26,24 @@ export default function Contact() {
             company: formData.get("company") || "",
             user_email: formData.get("user_email") || "",
             message: formData.get("message") || "",
+            website: formData.get("website") || "",
         };
 
         setIsSending(true);
-        setIsSent(false);
-        setHasError(false);
-        setStatus("");
+        setFeedback(null);
 
         try {
             await sendContactMessage(payload);
-
-            setIsSent(true);
-            setStatus("Message enregistre.");
             currentForm.reset();
-
-            setTimeout(() => {
-                setIsSent(false);
-                setStatus("");
-            }, 3000);
+            setFeedback({ type: "success", text: "Merci, ton message a bien été envoyé." });
         } catch (error) {
-            setHasError(true);
-            setStatus(error.message || "Une erreur est survenue pendant l'envoi.");
-            console.error(error);
-
-            setTimeout(() => {
-                setHasError(false);
-            }, 3000);
+            setFeedback({
+                type: "error",
+                text: error.status === 429
+                    ? "Trop de tentatives. Réessaie dans une minute ou contacte-moi directement."
+                    : "L’envoi n’a pas pu être confirmé. Tu peux réessayer ou me contacter directement.",
+            });
+            console.warn("Envoi du formulaire non confirmé.", error);
         } finally {
             setIsSending(false);
         }
@@ -61,96 +56,110 @@ export default function Contact() {
                     <h1>Contact</h1>
                     <p>Tu peux me laisser un message ici.</p>
 
-                    <form onSubmit={sendMessage} className="contact_form">
-                        <div className="form_row">
+                    <form onSubmit={sendMessage} className="contact_form" aria-busy={isSending}>
+                        <fieldset disabled={isSending}>
+                            <div hidden>
+                                <label htmlFor="website">Laisser ce champ vide</label>
+                                <input id="website" name="website" type="text" autoComplete="off" tabIndex={-1} />
+                            </div>
+                            <div className="form_row">
+                                <div className="form_group">
+                                    <label htmlFor="last_name">Nom</label>
+                                    <input
+                                        id="last_name"
+                                        type="text"
+                                        name="last_name"
+                                        autoComplete="family-name"
+                                        maxLength={100}
+                                        placeholder="Ton nom"
+                                        required
+                                    />
+                                </div>
+
+                                <div className="form_group">
+                                    <label htmlFor="first_name">Prénom</label>
+                                    <input
+                                        id="first_name"
+                                        type="text"
+                                        name="first_name"
+                                        autoComplete="given-name"
+                                        maxLength={100}
+                                        placeholder="Ton prénom"
+                                        required
+                                    />
+                                </div>
+                            </div>
+
                             <div className="form_group">
-                                <label htmlFor="last_name">Nom</label>
+                                <label htmlFor="company">Entreprise</label>
                                 <input
-                                    id="last_name"
+                                    id="company"
                                     type="text"
-                                    name="last_name"
-                                    placeholder="Ton nom"
+                                    name="company"
+                                    autoComplete="organization"
+                                    maxLength={160}
+                                    placeholder="Nom de l'entreprise"
+                                />
+                            </div>
+
+                            <div className="form_group">
+                                <label htmlFor="user_email">Adresse email</label>
+                                <input
+                                    id="user_email"
+                                    type="email"
+                                    name="user_email"
+                                    autoComplete="email"
+                                    maxLength={255}
+                                    placeholder="Adresse Mail"
                                     required
                                 />
                             </div>
 
                             <div className="form_group">
-                                <label htmlFor="first_name">Prénom</label>
-                                <input
-                                    id="first_name"
-                                    type="text"
-                                    name="first_name"
-                                    placeholder="Ton prénom"
+                                <label htmlFor="message">Message</label>
+                                <textarea
+                                    id="message"
+                                    name="message"
+                                    rows="7"
+                                    maxLength={3000}
+                                    placeholder="Écris ton message ici..."
                                     required
                                 />
                             </div>
-                        </div>
 
-                        <div className="form_group">
-                            <label htmlFor="company">Entreprise</label>
-                            <input
-                                id="company"
-                                type="text"
-                                name="company"
-                                placeholder="Nom de l'entreprise"
-                            />
-                        </div>
-
-                        <div className="form_group">
-                            <label htmlFor="user_email">Adresse email</label>
-                            <input
-                                id="user_email"
-                                type="email"
-                                name="user_email"
-                                placeholder="Adresse Mail"
-                                required
-                            />
-                        </div>
-
-                        <div className="form_group">
-                            <label htmlFor="message">Message</label>
-                            <textarea
-                                id="message"
-                                name="message"
-                                rows="7"
-                                placeholder="Écris ton message ici..."
-                                required
-                            />
-                        </div>
-
-                        <button
-                            type="submit"
-                            disabled={isSending}
-                            className={`contact_button ${isSent ? "success" : ""} ${hasError ? "error" : ""}`}
-                        >
-                            {isSending ? (
-                                <>
-                                    <span className="spinner"></span>
-                                    Envoi...
-                                </>
-                            ) : isSent ? (
-                                "✔ Message envoyé"
-                            ) : hasError ? (
-                                "✖ Erreur"
-                            ) : (
-                                "Envoyer"
-                            )}
-                        </button>
-
-                        {status && <p className="form_status">{status}</p>}
+                            <button
+                                type="submit"
+                                disabled={isSending}
+                                className="contact_button"
+                            >
+                                {isSending ? "Envoi en cours…" : "Envoyer le message"}
+                            </button>
+                        </fieldset>
                     </form>
+
+                    <div className="form_status" role="status" aria-atomic="true">
+                        {feedback && (
+                            <p className={feedback.type}>{feedback.text}</p>
+                        )}
+                    </div>
                 </div>
 
                 <aside className="contact_social">
-                    <h2>Mes réseaux</h2>
-                    <p>Tu peux aussi me contacter ici.</p>
+                    <h2>Me contacter directement</h2>
+
+                    <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
+
+                    <a href={linkedInUrl} target="_blank" rel="noreferrer">
+                        <img src={linkedin} alt="" className="social_logo" />
+                        LinkedIn
+                    </a>
 
                     <a
                         href="https://github.com/alteredcarbone"
                         target="_blank"
                         rel="noreferrer"
                     >
-                        <img src={github} alt="GitHub" className="social_logo" />
+                        <img src={github} alt="" className="social_logo" />
                         GitHub
                     </a>
 
@@ -159,7 +168,7 @@ export default function Contact() {
                         target="_blank"
                         rel="noreferrer"
                     >
-                        <img src={instagram} alt="Instagram" className="social_logo" />
+                        <img src={instagram} alt="" className="social_logo" />
                         Instagram
                     </a>
 
@@ -168,18 +177,10 @@ export default function Contact() {
                         target="_blank"
                         rel="noreferrer"
                     >
-                        <img src={twitter} alt="Twitter / X" className="social_logo" />
+                        <img src={twitter} alt="" className="social_logo" />
                         Twitter / X
                     </a>
 
-                    <a
-                        href="https://www.linkedin.com/in/maxime-dupont-402ab1242/"
-                        target="_blank"
-                        rel="noreferrer"
-                    >
-                        <img src={linkedin} alt="LinkedIn" className="social_logo" />
-                        LinkedIn
-                    </a>
                 </aside>
             </div>
         </section>

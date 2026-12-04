@@ -1,164 +1,61 @@
 .hero {
-  min-height: 85vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  color: white;
-  padding: 80px 20px;
-  background-color: #0f172a;
-  box-sizing: border-box;
+  width: min(100% - 32px, 1100px);
+  margin: 0 auto;
+  padding: clamp(40px, 8vw, 104px) 0 clamp(40px, 6vw, 72px);
+  color: #f1f5f9;
 
   h1 {
-    font-size: clamp(2.4rem, 6vw, 4.8rem);
-    font-weight: 700;
-    line-height: 1.1;
-    margin-bottom: 12px;
-    max-width: 900px;
+    margin-bottom: 8px;
+    font-size: clamp(2.65rem, 7vw, 5rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
   }
 
-  h2 {
-    font-size: clamp(1.2rem, 3vw, 2rem);
-    font-weight: 500;
+  .hero_role {
     color: #38bdf8;
-    margin-bottom: 20px;
-    padding: 0 10px;
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    font-weight: 600;
   }
 
-  p {
-    max-width: 700px;
-    font-size: 1.1rem;
-    line-height: 1.7;
+  .hero_intro {
+    max-width: 53ch;
+    margin: 16px 0 24px;
     color: #cbd5e1;
-    margin-bottom: 36px;
-    padding: 0 10px;
+    font-size: 1.0625rem;
+    line-height: 1.65;
   }
 
-  .typing_title {
-    display: inline-block;
-    word-break: break-word;
-  }
-
-  .cursor {
-    display: inline-block;
-    margin-left: 4px;
-    color: #38bdf8;
-    animation: blink 0.8s infinite;
-  }
-
-  .hero_buttons {
+  .hero_actions {
     display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 16px;
     flex-wrap: wrap;
+    gap: 12px;
   }
 
-  .btn_primary,
-  .btn_secondary {
-    text-decoration: none;
-    padding: 14px 26px;
-    border-radius: 12px;
-    font-weight: 700;
-    transition: all 0.3s ease;
+  .hero_actions a {
     display: inline-flex;
-    justify-content: center;
     align-items: center;
-    min-width: 180px;
-    text-align: center;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid #38bdf8;
+    border-radius: 8px;
+    font-weight: 650;
+    text-decoration: none;
   }
 
-  .btn_primary {
+  .hero_primary {
     background: #38bdf8;
     color: #0f172a;
-    border: 1px solid #38bdf8;
-  }
 
-  .btn_primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
-  }
-
-  .btn_secondary {
-    background: transparent;
-    color: #38bdf8;
-    border: 1px solid #38bdf8;
-  }
-
-  .btn_secondary:hover {
-    background: #38bdf8;
-    color: #0f172a;
-    transform: translateY(-2px);
-  }
-
-  @keyframes blink {
-    0%,
-    50% {
-      opacity: 1;
-    }
-
-    51%,
-    100% {
-      opacity: 0;
+    &:hover {
+      background: #7dd3fc;
     }
   }
 
-  @media (max-width: 768px) {
-    min-height: 70vh;
-    padding: 60px 20px;
+  .hero_secondary {
+    color: #bae6fd;
 
-    h1 {
-      font-size: clamp(2rem, 8vw, 3rem);
-    }
-
-    h2 {
-      font-size: clamp(1.1rem, 4vw, 1.5rem);
-      margin-bottom: 16px;
-    }
-
-    p {
-      font-size: 1rem;
-      margin-bottom: 28px;
-      line-height: 1.6;
-    }
-
-    .hero_buttons {
-      flex-direction: column;
-      width: 100%;
-      max-width: 280px;
-    }
-
-    .btn_primary,
-    .btn_secondary {
-      width: 100%;
-      min-width: unset;
-    }
-  }
-
-  @media (max-width: 480px) {
-    min-height: 65vh;
-    padding: 48px 16px;
-
-    h1 {
-      font-size: clamp(1.8rem, 9vw, 2.4rem);
-      line-height: 1.2;
-    }
-
-    h2 {
-      font-size: 1rem;
-    }
-
-    p {
-      font-size: 0.95rem;
-      margin-bottom: 24px;
-    }
-
-    .btn_primary,
-    .btn_secondary {
-      padding: 12px 18px;
-      font-size: 0.95rem;
-      border-radius: 10px;
+    &:hover {
+      background: #1e293b;
     }
   }
 }

@@ -1,16 +1,25 @@
-const configuredApiUrl = import.meta.env.VITE_API_URL;
-const API_BASE_URL = (configuredApiUrl || "http://localhost:8787").replace(/\/$/, "");
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim();
+const API_BASE_URL = (configuredApiUrl || (import.meta.env.DEV ? "http://localhost:8787" : "")).replace(/\/$/, "");
 
-export async function fetchProjects() {
-  const data = await request("/api/projects");
-  return Array.isArray(data.projects) ? data.projects : [];
+export async function fetchProjects(signal) {
+  const data = await request("/api/projects", { signal });
+  if (!Array.isArray(data.projects)) {
+    throw new Error("Catalogue de projets indisponible.");
+  }
+  return data.projects;
 }
 
 export async function sendContactMessage(payload) {
-  return request("/api/contact", {
+  const data = await request("/api/contact", {
     method: "POST",
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15000),
   });
+
+  if (data.ok !== true) {
+    throw new Error("Envoi non confirmé.");
+  }
+  return data;
 }
 
 export async function fetchContactMessages(token, status = "") {
@@ -79,7 +88,12 @@ async function request(path, options = {}) {
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw new Error(data?.error || "Erreur API");
+    const error = new Error(data?.error || "Erreur API");
+    error.status = response.status;
+    throw error;
+  }
+  if (!data || typeof data !== "object") {
+    throw new Error("Réponse inattendue de l’API.");
   }
 
   return data;

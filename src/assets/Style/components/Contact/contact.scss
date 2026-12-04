@@ -18,16 +18,14 @@
   .contact_social {
     background: #1e293b;
     border: 1px solid rgba(148, 163, 184, 0.12);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
   }
 
   .contact_container {
-    border-radius: 24px;
     padding: 32px;
   }
 
   .contact_social {
-    border-radius: 24px;
     padding: 24px;
     display: flex;
     flex-direction: column;
@@ -57,33 +55,37 @@
   .contact_social a {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 12px;
     text-decoration: none;
     color: #e2e8f0;
     font-weight: 500;
     padding: 12px 14px;
-    border-radius: 12px;
+    border-radius: 8px;
     background: #0f172a;
     border: 1px solid rgba(56, 189, 248, 0.18);
-    transition: all 0.25s ease;
     word-break: break-word;
-
-
   }
 
   .contact_social a:hover {
-    transform: translateY(-2px);
     color: #38bdf8;
     border-color: rgba(56, 189, 248, 0.45);
   }
 
+  .social_logo {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+  }
 
-
-  .contact_form {
+  .contact_form fieldset {
     display: flex;
     flex-direction: column;
     gap: 18px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
   }
+
 
   .form_row {
     display: grid;
@@ -102,18 +104,17 @@
     width: 100%;
     padding: 14px 16px;
     border: 1px solid #334155;
-    border-radius: 14px;
+    border-radius: 8px;
     background: #0b1220;
     color: white;
     outline: none;
     box-sizing: border-box;
     font: inherit;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease;
   }
 
   .form_group input::placeholder,
   .form_group textarea::placeholder {
-    color: #64748b;
+    color: #94a3b8;
   }
 
   .form_group input:focus,
@@ -132,47 +133,37 @@
     max-width: 240px;
     padding: 14px 24px;
     border: none;
-    border-radius: 14px;
+    border-radius: 8px;
     background: #38bdf8;
     color: #0f172a;
     font-weight: 700;
     cursor: pointer;
     align-self: center;
-    transition: all 0.3s ease;
     display: inline-flex;
     justify-content: center;
     align-items: center;
     gap: 10px;
   }
 
-  .contact_button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(56, 189, 248, 0.2);
+  .contact_button:hover:not(:disabled) {
+    background: #7dd3fc;
   }
 
-  .contact_button.success {
-    background: #22c55e;
-    color: white;
+  .contact_button:disabled {
+    opacity: 0.75;
+    cursor: wait;
   }
 
-  .contact_button.error {
-    background: #ef4444;
-    color: white;
+  .form_status p {
+    margin: 16px 0 0;
   }
 
-  .spinner {
-    width: 18px;
-    height: 18px;
-    border: 2px solid rgba(255, 255, 255, 0.35);
-    border-top-color: white;
-    border-radius: 50%;
-    animation: spin 0.7s linear infinite;
+  .form_status .success {
+    color: #86efac;
   }
 
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
+  .form_status .error {
+    color: #fca5a5;
   }
 
   @media (max-width: 992px) {
@@ -192,7 +183,6 @@
     .contact_container,
     .contact_social {
       padding: 20px;
-      border-radius: 20px;
     }
 
     .form_row {
@@ -210,7 +200,6 @@
     .contact_container,
     .contact_social {
       padding: 16px;
-      border-radius: 16px;
     }
 
     h1 {
@@ -220,12 +209,10 @@
     .form_group input,
     .form_group textarea {
       padding: 12px 14px;
-      border-radius: 12px;
     }
 
     .contact_button {
       padding: 12px 18px;
-      border-radius: 12px;
       font-size: 0.95rem;
     }
   }

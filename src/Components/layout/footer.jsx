@@ -8,7 +8,7 @@ export default function Footer() {
     return (
         <footer className='footer'>
             <div className='footer_social'>
-            <img src={logo} alt='Logo Maxime Dupont' className='footer_logo'/>
+            <img src={logo} alt='Logo Maxime Dupont' className='footer_logo' width="70" height="70" />
                 <ul className='footer_ul'>
                     <li>
                         <a href='https://www.instagram.com/maxime_dupont_46/' className='social_icon'>

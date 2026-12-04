@@ -25,7 +25,7 @@ export default function About() {
                 { name: "JavaScript", logo: jsLogo },
                 { name: "React", logo: reactLogo },
                 { name: "C#", logo: csharp },
-                { name: "Typescript", logo: typescript}
+                { name: "TypeScript", logo: typescript },
             ],
         },
         {
@@ -116,7 +116,9 @@ export default function About() {
                                                     <div className="skill_infos">
                                                         <img
                                                             src={skill.logo}
-                                                            alt={skill.name}
+                                                            alt=""
+                                                            width="28"
+                                                            height="28"
                                                             className="skill_icon"
                                                         />
                                                         <span>{skill.name}</span>
