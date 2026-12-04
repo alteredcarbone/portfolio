@@ -1,5 +1,36 @@
+import apiLogo from "../../assets/Style/stack/api.png";
+import discordLogo from "../../assets/Style/stack/botdiscord.png";
+import csharpLogo from "../../assets/Style/stack/csharp.png";
+import cssLogo from "../../assets/Style/stack/css3.png";
+import databaseLogo from "../../assets/Style/stack/database.png";
+import fullstackLogo from "../../assets/Style/stack/fullstack.png";
+import htmlLogo from "../../assets/Style/stack/html5.png";
+import javascriptLogo from "../../assets/Style/stack/javascript.png";
+import reactLogo from "../../assets/Style/stack/react.png";
+import responsiveLogo from "../../assets/Style/stack/responsive.png";
+import sassLogo from "../../assets/Style/stack/sass.png";
+import typescriptLogo from "../../assets/Style/stack/typescript.svg";
 import { projectDetails } from "./projectContent.js";
 import "../../assets/Style/components/projects/projects.scss";
+
+const stackLogos = new Map([
+    ["api", apiLogo],
+    ["bases de données", databaseLogo],
+    ["bot discord", discordLogo],
+    ["c#", csharpLogo],
+    ["css", cssLogo],
+    ["css3", cssLogo],
+    ["full stack", fullstackLogo],
+    ["html", htmlLogo],
+    ["html5", htmlLogo],
+    ["javascript", javascriptLogo],
+    ["react", reactLogo],
+    ["responsive", responsiveLogo],
+    ["responsive design", responsiveLogo],
+    ["sass", sassLogo],
+    ["scss", sassLogo],
+    ["typescript", typescriptLogo],
+]);
 
 export default function ProjectCard({ project, featured = false }) {
     const demoKey = project.demo?.replace(/\/?$/, "/");
@@ -24,7 +55,14 @@ export default function ProjectCard({ project, featured = false }) {
 
                 {project.stacks.length > 0 && (
                     <ul className="project_stack" aria-label="Technologies">
-                        {project.stacks.map((stack) => <li key={stack}>{stack}</li>)}
+                        {project.stacks.map((stack) => {
+                            const logo = stackLogos.get(String(stack).trim().toLowerCase());
+                            return (
+                                <li key={stack}>
+                                    {logo ? <img src={logo} alt={stack} title={stack} width="28" height="28" /> : stack}
+                                </li>
+                            );
+                        })}
                     </ul>
                 )}
 

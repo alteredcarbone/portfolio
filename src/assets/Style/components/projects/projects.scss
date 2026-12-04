@@ -102,6 +102,7 @@
 
 .project_stack {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 6px 14px;
   list-style: none;
@@ -112,6 +113,11 @@
 
   li {
     overflow-wrap: anywhere;
+  }
+
+  img {
+    display: block;
+    object-fit: contain;
   }
 }
 
