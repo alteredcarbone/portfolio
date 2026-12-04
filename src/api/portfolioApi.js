@@ -117,10 +117,13 @@ async function request(path, options = {}) {
   if (!response.ok) {
     const error = new Error(data?.error || "Erreur API");
     error.status = response.status;
+    error.code = data?.details?.code || (data === null ? "INVALID_API_RESPONSE" : undefined);
     throw error;
   }
   if (!data || typeof data !== "object") {
-    throw new Error("Réponse inattendue de l’API.");
+    const error = new Error("Réponse inattendue de l’API.");
+    error.code = "INVALID_API_RESPONSE";
+    throw error;
   }
 
   return data;

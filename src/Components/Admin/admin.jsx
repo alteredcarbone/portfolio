@@ -51,6 +51,18 @@ function saveSessionToken(token) {
 }
 
 function loginErrorMessage(error) {
+    if (error.code === "ADMIN_MIGRATION_REQUIRED") {
+        return "Le Worker répond, mais la table des sessions admin manque. Applique la migration D1 0004 sur sa base.";
+    }
+    if (error.code === "ADMIN_RATE_LIMITER_MISSING") {
+        return "Le Worker n’a pas reçu sa configuration de connexion. Redéploie-le depuis le dossier Backend.";
+    }
+    if (error.code === "INVALID_API_RESPONSE") {
+        return "Le serveur ne renvoie pas de réponse API. Vérifie VITE_API_URL dans le build du frontend et la route /api.";
+    }
+    if (error.name === "TypeError" || error.name === "TimeoutError") {
+        return "Le navigateur n’a pas pu joindre l’API. Vérifie l’URL HTTPS du Worker et les origines autorisées.";
+    }
     const messages = {
         400: "Vérifie le mot de passe saisi.",
         401: "Mot de passe incorrect.",
@@ -58,9 +70,10 @@ function loginErrorMessage(error) {
         404: "La route de connexion est introuvable. Vérifie le déploiement du Worker.",
         405: "Le site ne trouve pas l’API de connexion. Vérifie l’adresse du Worker.",
         429: "Trop de tentatives. Réessaie dans une minute.",
+        500: "Le Worker a renvoyé une erreur interne. Consulte ses journaux Cloudflare.",
         503: "Le mot de passe admin doit être configuré sur le Worker.",
     };
-    return messages[error.status] || "Connexion impossible. Vérifie que le Worker est accessible et que les migrations D1 sont appliquées.";
+    return messages[error.status] || "La connexion n’a pas renvoyé de session valide. Vérifie le déploiement du Worker.";
 }
 
 export default function Admin() {
