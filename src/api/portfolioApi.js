@@ -22,6 +22,33 @@ export async function sendContactMessage(payload) {
   return data;
 }
 
+export async function loginAdmin(password) {
+  const data = await request("/api/admin/login", {
+    method: "POST",
+    body: JSON.stringify({ password }),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (typeof data.token !== "string" || !/^[0-9a-f]{64}$/.test(data.token)) {
+    throw new Error("Session admin invalide.");
+  }
+  return data.token;
+}
+
+export async function verifyAdminSession(token, signal) {
+  const data = await adminRequest("/api/admin/session", token, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]),
+  });
+  if (data.ok !== true) throw new Error("Session admin invalide.");
+}
+
+export async function logoutAdmin(token) {
+  const data = await adminRequest("/api/admin/session", token, {
+    method: "DELETE",
+    signal: AbortSignal.timeout(10000),
+  });
+  if (data.ok !== true) throw new Error("Déconnexion non confirmée.");
+}
+
 export async function fetchContactMessages(token, status = "") {
   const searchParams = new URLSearchParams();
 

@@ -4,8 +4,11 @@ import {
     createProject,
     fetchContactMessages,
     fetchProjects,
+    loginAdmin,
+    logoutAdmin,
     updateContactMessageStatus,
     updateProject,
+    verifyAdminSession,
 } from "../../api/portfolioApi.js";
 import "../../assets/Style/components/Admin/admin.scss";
 
@@ -25,9 +28,134 @@ const statusLabels = {
     archived: "Archive",
 };
 
+const sessionKey = "portfolio_admin_session";
+
+function readSessionToken() {
+    try {
+        return sessionStorage.getItem(sessionKey);
+    } catch {
+        return null;
+    }
+}
+
+function saveSessionToken(token) {
+    try {
+        if (token) {
+            sessionStorage.setItem(sessionKey, token);
+        } else {
+            sessionStorage.removeItem(sessionKey);
+        }
+    } catch {
+        // La session reste utilisable dans l’onglet sans stockage navigateur.
+    }
+}
+
+function loginErrorMessage(error) {
+    const messages = {
+        400: "Vérifie le mot de passe saisi.",
+        401: "Mot de passe incorrect.",
+        403: "L’API refuse les connexions depuis ce site. Vérifie la configuration du Worker.",
+        404: "La route de connexion est introuvable. Vérifie le déploiement du Worker.",
+        405: "Le site ne trouve pas l’API de connexion. Vérifie l’adresse du Worker.",
+        429: "Trop de tentatives. Réessaie dans une minute.",
+        503: "Le mot de passe admin doit être configuré sur le Worker.",
+    };
+    return messages[error.status] || "Connexion impossible. Vérifie que le Worker est accessible et que les migrations D1 sont appliquées.";
+}
+
 export default function Admin() {
-    const [token, setToken] = useState(() => sessionStorage.getItem("portfolio_admin_token") || "");
-    const [tokenInput, setTokenInput] = useState(token);
+    const [session, setSession] = useState(() => {
+        const token = readSessionToken();
+        return token ? { token, verified: false } : null;
+    });
+    const [password, setPassword] = useState("");
+    const [isSigningIn, setIsSigningIn] = useState(false);
+    const [loginError, setLoginError] = useState("");
+
+    const endSession = useCallback((token, message = "") => {
+        if (readSessionToken() === token) saveSessionToken(null);
+        setSession((current) => current?.token === token ? null : current);
+        setLoginError(message);
+    }, []);
+
+    useEffect(() => {
+        try {
+            sessionStorage.removeItem("portfolio_admin_token");
+        } catch {
+            // Le navigateur peut bloquer le stockage de session.
+        }
+    }, []);
+
+    useEffect(() => {
+        if (!session || session.verified) return;
+        const controller = new AbortController();
+
+        verifyAdminSession(session.token, controller.signal).then(() => {
+            if (!controller.signal.aborted) setSession({ ...session, verified: true });
+        }).catch((error) => {
+            if (!controller.signal.aborted) {
+                endSession(session.token, error.status === 401
+                    ? "Ta session a expiré. Reconnecte-toi."
+                    : loginErrorMessage(error));
+            }
+        });
+
+        return () => controller.abort();
+    }, [session, endSession]);
+
+    const handleLogin = async (event) => {
+        event.preventDefault();
+        if (isSigningIn) return;
+        setIsSigningIn(true);
+        setLoginError("");
+
+        try {
+            const token = await loginAdmin(password);
+            saveSessionToken(token);
+            setSession({ token, verified: true });
+            setPassword("");
+        } catch (error) {
+            setLoginError(loginErrorMessage(error));
+        } finally {
+            setIsSigningIn(false);
+        }
+    };
+
+    if (session?.verified) {
+        return <AdminDashboard key={session.token} token={session.token} endSession={endSession} />;
+    }
+
+    return (
+        <section className="admin_page admin_login_page">
+            <div className="admin_login">
+                <h1>Connexion à l’administration</h1>
+                {session ? (
+                    <p className="admin_status" role="status">Vérification de la session…</p>
+                ) : (
+                    <form onSubmit={handleLogin} className="admin_login_form">
+                        <label htmlFor="admin_password">Mot de passe administrateur</label>
+                        <input
+                            id="admin_password"
+                            name="password"
+                            type="password"
+                            value={password}
+                            onChange={(event) => setPassword(event.target.value)}
+                            autoComplete="current-password"
+                            maxLength={256}
+                            required
+                        />
+                        <button type="submit" disabled={isSigningIn}>
+                            {isSigningIn ? "Connexion…" : "Se connecter"}
+                        </button>
+                    </form>
+                )}
+                {loginError && <p className="admin_status admin_error" role="alert">{loginError}</p>}
+            </div>
+        </section>
+    );
+}
+
+function AdminDashboard({ token, endSession }) {
     const [activeTab, setActiveTab] = useState("messages");
     const [messageFilter, setMessageFilter] = useState("");
     const [messages, setMessages] = useState([]);
@@ -36,6 +164,7 @@ export default function Admin() {
     const [editingProjectId, setEditingProjectId] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+    const [isSigningOut, setIsSigningOut] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
@@ -49,56 +178,51 @@ export default function Admin() {
         };
     }, [messages, projects]);
 
-    const loadAdminData = useCallback(async (adminToken = token, status = messageFilter) => {
+    const handleAdminError = useCallback((requestError, fallback) => {
+        if (requestError.status === 401) {
+            endSession(token, "Ta session a expiré. Reconnecte-toi.");
+        } else {
+            setError(requestError.message || fallback);
+        }
+    }, [token, endSession]);
+
+    const loadAdminData = useCallback(async () => {
         setIsLoading(true);
         setError("");
 
         try {
             const [contactMessages, apiProjects] = await Promise.all([
-                fetchContactMessages(adminToken, status),
+                fetchContactMessages(token, messageFilter),
                 fetchProjects(),
             ]);
 
             setMessages(contactMessages);
             setProjects(apiProjects);
         } catch (loadError) {
-            setError(loadError.message || "Impossible de charger les donnees admin.");
+            handleAdminError(loadError, "Impossible de charger les données admin.");
         } finally {
             setIsLoading(false);
         }
-    }, [messageFilter, token]);
+    }, [messageFilter, token, handleAdminError]);
 
     useEffect(() => {
-        if (!token) {
-            return;
+        loadAdminData();
+    }, [loadAdminData]);
+
+    const handleLogout = async () => {
+        setIsSigningOut(true);
+        try {
+            await logoutAdmin(token);
+            endSession(token);
+        } catch (logoutError) {
+            if (logoutError.status === 401) {
+                endSession(token);
+            } else {
+                setError("Déconnexion impossible. Réessaie.");
+            }
+        } finally {
+            setIsSigningOut(false);
         }
-
-        loadAdminData(token, messageFilter);
-    }, [loadAdminData, messageFilter, token]);
-
-    const handleTokenSubmit = (event) => {
-        event.preventDefault();
-        const cleanedToken = tokenInput.trim();
-
-        if (!cleanedToken) {
-            setError("Renseigne ton token admin.");
-            return;
-        }
-
-        sessionStorage.setItem("portfolio_admin_token", cleanedToken);
-        setToken(cleanedToken);
-        setSuccess("Session admin active.");
-        setError("");
-    };
-
-    const clearSession = () => {
-        sessionStorage.removeItem("portfolio_admin_token");
-        setToken("");
-        setTokenInput("");
-        setMessages([]);
-        setProjects([]);
-        setSuccess("");
-        setError("");
     };
 
     const changeMessageStatus = async (id, status) => {
@@ -110,7 +234,7 @@ export default function Admin() {
             setSuccess("Statut du message mis a jour.");
             await loadAdminData();
         } catch (statusError) {
-            setError(statusError.message || "Impossible de mettre a jour le message.");
+            handleAdminError(statusError, "Impossible de mettre à jour le message.");
         }
     };
 
@@ -172,7 +296,7 @@ export default function Admin() {
             resetProjectForm();
             await loadAdminData();
         } catch (projectError) {
-            setError(projectError.message || "Impossible d'enregistrer le projet.");
+            handleAdminError(projectError, "Impossible d’enregistrer le projet.");
         } finally {
             setIsSaving(false);
         }
@@ -193,33 +317,9 @@ export default function Admin() {
             setSuccess("Projet archive.");
             await loadAdminData();
         } catch (archiveError) {
-            setError(archiveError.message || "Impossible d'archiver le projet.");
+            handleAdminError(archiveError, "Impossible d’archiver le projet.");
         }
     };
-
-    if (!token) {
-        return (
-            <section className="admin_page admin_login_page">
-                <div className="admin_login">
-                    <h1>Admin</h1>
-                    <form onSubmit={handleTokenSubmit} className="admin_token_form">
-                        <label htmlFor="admin_token">Token admin</label>
-                        <input
-                            id="admin_token"
-                            type="password"
-                            value={tokenInput}
-                            onChange={(event) => setTokenInput(event.target.value)}
-                            placeholder="ADMIN_API_TOKEN"
-                            autoComplete="current-password"
-                            required
-                        />
-                        <button type="submit">Entrer</button>
-                    </form>
-                    {error && <p className="admin_status admin_error">{error}</p>}
-                </div>
-            </section>
-        );
-    }
 
     return (
         <section className="admin_page">
@@ -233,8 +333,8 @@ export default function Admin() {
                         <button type="button" onClick={() => loadAdminData()} disabled={isLoading}>
                             {isLoading ? "Chargement..." : "Actualiser"}
                         </button>
-                        <button type="button" className="admin_button_secondary" onClick={clearSession}>
-                            Fermer
+                        <button type="button" className="admin_button_secondary" onClick={handleLogout} disabled={isSigningOut}>
+                            {isSigningOut ? "Déconnexion…" : "Se déconnecter"}
                         </button>
                     </div>
                 </div>
